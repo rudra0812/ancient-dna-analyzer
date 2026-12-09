@@ -46,8 +46,14 @@ def cmd_analyze(args):
     """Run full analysis on sequence(s)."""
     sequences = {}
 
-    if args.sequence:
-        sequences['CLI_Input'] = args.sequence.upper()
+    if args.sequence is not None:
+        sequence = args.sequence.upper().replace('\n', '').replace('\r', '').replace(' ', '')
+        try:
+            validate_dna_sequence(sequence)
+        except ValueError as exc:
+            print(f"Invalid DNA sequence: {exc}", file=sys.stderr)
+            sys.exit(1)
+        sequences['CLI_Input'] = sequence
     elif args.fasta:
         sequences = read_fasta_file(args.fasta)
         if not sequences:
